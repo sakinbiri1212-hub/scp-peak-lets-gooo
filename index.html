@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCP-XXXX — Son Hüküm</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👁</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Special+Elite&family=Cinzel:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--void:#07050d;--ink:#120c20;--violet:#8a4bff;--glow:#b58cff;--bone:#e6e1f2;--blood:#b0203a;--dim:#8c84a3}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--void);color:var(--bone);font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;overflow:hidden}
+canvas#stars{position:fixed;inset:0;z-index:0}
+.type{font-family:'Special Elite','Courier New',monospace}
+.screen{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;transition:opacity 1s}
+.hide{opacity:0;pointer-events:none}
+
+/* ---------- ID CARD ---------- */
+#gate{flex-direction:column;gap:28px;perspective:1200px}
+.card{width:min(340px,82vw);background:linear-gradient(160deg,#1b1330,#0c0816 70%);border:1px solid #3b2a66;border-radius:14px;padding:18px;position:relative;overflow:hidden;
+ box-shadow:0 0 60px #8a4bff33,inset 0 0 40px #8a4bff18;transform:rotateX(14deg) translateY(0);animation:float 5s ease-in-out infinite;transition:transform 1s,opacity 1s}
+@keyframes float{50%{transform:rotateX(8deg) translateY(-10px)}}
+.card .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--glow);letter-spacing:.12em}
+.card .photo{height:210px;margin:12px 0;border:1px solid #3b2a66;background:url(img/3.png) 50% 18%/cover;filter:grayscale(.3) contrast(1.1);position:relative}
+.card .photo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 3px,#0006 3px 4px)}
+.card h2{font-family:Cinzel,serif;font-size:20px;letter-spacing:.14em;font-weight:800}
+.card .row{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:6px}
+.card .row b{color:var(--bone);font-weight:400}
+.logo{width:34px;height:34px;border-radius:50%;border:2px solid var(--glow);display:grid;place-items:center;font-family:Cinzel;font-size:13px}
+.barcode{height:26px;margin-top:12px;background:repeating-linear-gradient(90deg,var(--bone) 0 2px,#0000 2px 5px,var(--bone) 5px 6px,#0000 6px 8px)}
+.scan{position:absolute;left:0;right:0;height:60px;top:-70px;background:linear-gradient(180deg,#0000,#b58cffaa,#0000);opacity:0}
+.card.scanning .scan{opacity:1;animation:sweep 1.6s ease-in-out 2}
+@keyframes sweep{to{top:110%}}
+.stamp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.stamp span{font-family:Cinzel;font-weight:800;font-size:26px;letter-spacing:.1em;color:#7dffb2;border:3px solid #7dffb2;padding:6px 14px;transform:rotate(-12deg);background:#07050dcc}
+.card.ok .stamp{opacity:1;animation:pop .5s}
+@keyframes pop{from{transform:scale(2);opacity:0}}
+.card.ok{border-color:#7dffb2;box-shadow:0 0 60px #7dffb255}
+.btn{font-family:'Special Elite',monospace;font-size:16px;color:var(--bone);background:#8a4bff22;border:1px solid var(--violet);padding:12px 26px;cursor:pointer;letter-spacing:.08em;transition:.25s}
+.btn:hover,.btn:focus-visible{background:var(--violet);box-shadow:0 0 30px var(--violet);outline:none}
+#gate small{color:var(--dim);font-size:14px;text-align:center;max-width:320px}
+
+/* ---------- DOSSIER ---------- */
+#dossier{flex-direction:column;opacity:0;pointer-events:none}
+#dossier.on{opacity:1;pointer-events:auto}
+.book{position:relative;width:min(900px,94vw);height:min(82vh,760px);perspective:2200px}
+.cover{position:absolute;inset:0;z-index:20;transform-origin:left center;transition:transform 1.6s cubic-bezier(.6,0,.2,1);background:linear-gradient(135deg,#150d28,#07050d);border:1px solid #3b2a66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;box-shadow:0 0 80px #8a4bff44}
+.cover.open{transform:rotateY(-165deg);pointer-events:none}
+.cover .eye{width:110px;height:110px;border-radius:50%;border:2px solid var(--glow);display:grid;place-items:center;position:relative;animation:pulse 4s infinite}
+.cover .eye::before{content:"";width:46px;height:46px;border-radius:50%;background:radial-gradient(#fff 8%,var(--violet) 40%,#0000 72%)}
+@keyframes pulse{50%{box-shadow:0 0 50px var(--violet)}}
+.glitch{font-family:Cinzel,serif;font-weight:800;font-size:clamp(28px,6vw,54px);letter-spacing:.12em;position:relative}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;overflow:hidden}
+.glitch::before{color:#ff2e63;transform:translateX(-3px);animation:g1 3s infinite steps(1)}
+.glitch::after{color:#38b6ff;transform:translateX(3px);animation:g1 3s infinite steps(1) reverse}
+@keyframes g1{0%,90%,100%{clip-path:inset(0 0 100% 0)}92%{clip-path:inset(20% 0 55% 0)}95%{clip-path:inset(60% 0 10% 0)}}
+.tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:14px}
+.tags span{border:1px solid var(--blood);color:#ff6b85;padding:3px 10px}
+.pages{position:absolute;inset:0}
+.page{position:absolute;inset:0;transform-origin:left center;background:linear-gradient(160deg,#171027,#0d0818);border:1px solid #2e2150;padding:clamp(18px,4vw,44px);overflow-y:auto;overflow-x:hidden;
+ transition:transform 1.1s cubic-bezier(.6,0,.2,1),opacity .9s;backface-visibility:hidden;box-shadow:0 0 50px #0009}
+.page.past{transform:rotateY(-110deg);opacity:0;pointer-events:none}
+.page.next{transform:translateX(24px);opacity:0;pointer-events:none}
+.page h1{font-family:Cinzel,serif;font-size:clamp(22px,3.4vw,34px);letter-spacing:.08em;margin-bottom:6px;font-weight:800}
+.page h3{font-family:Cinzel,serif;color:var(--glow);font-size:18px;margin:22px 0 6px;font-weight:500;letter-spacing:.05em}
+.page .sub{color:var(--dim);font-size:15px;margin-bottom:18px}
+.page p,.page li{line-height:1.55;margin-bottom:10px}
+.page ul{list-style:none}
+.page li::before{content:"◆ ";color:var(--violet);font-size:12px}
+.split{display:grid;grid-template-columns:1fr 280px;gap:28px;align-items:start}
+.fig{border:1px solid #3b2a66;padding:6px;background:#07050d;position:sticky;top:0}
+.fig img{width:100%;display:block;filter:saturate(.9)}
+.fig figcaption{font-size:12px;color:var(--dim);margin-top:5px;font-family:'Special Elite'}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:17px}
+td{padding:6px 8px;border-bottom:1px solid #2e2150}td:first-child{color:var(--dim);width:42%}
+.quote{border-left:3px solid var(--violet);padding:6px 16px;font-style:italic;font-size:22px;color:var(--glow);margin:18px 0}
+.red{background:var(--bone);color:var(--bone);cursor:pointer;transition:.4s;user-select:none;padding:0 4px}
+.red.show{background:transparent;color:var(--blood)}
+.warn{border:1px solid var(--blood);color:#ff8aa0;padding:10px 14px;font-size:14px;margin-top:18px}
+.log p{opacity:0;transform:translateY(6px);transition:.6s}
+.log p.in{opacity:1;transform:none}
+.log b{color:var(--glow);font-weight:600}
+.silence{color:var(--blood);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.nav{display:flex;align-items:center;gap:16px;margin-top:16px}
+.nav .btn{padding:8px 18px;font-size:14px}
+.dots{display:flex;gap:8px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--violet);cursor:pointer;transition:.3s}
+.dots i.cur{background:var(--violet);box-shadow:0 0 10px var(--violet)}
+#snd{position:fixed;right:16px;top:14px;z-index:50;font-size:13px;padding:7px 13px}
+.vig{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#000b);}
+@media(max-width:700px){.split{grid-template-columns:1fr}.fig{position:static;order:-1}.book{height:80vh}html,body{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="vig"></div>
+<button class="btn type" id="snd" hidden>🔊 Ses: açık</button>
+
+<!-- GİRİŞ: ERİŞİM KARTI -->
+<section class="screen" id="gate">
+  <div class="card" id="card">
+    <div class="top type"><div class="logo">SCP</div><div>VAKIF · GÜVENLİ ERİŞİM</div></div>
+    <div class="photo"></div>
+    <h2>SEVİYE 5 — GİZLİ</h2>
+    <div class="row type"><span>Yetki</span><b>Thaumiel erişimi</b></div>
+    <div class="row type"><span>Kart no</span><b>0013-█████-Ω</b></div>
+    <div class="barcode"></div>
+    <div class="scan"></div>
+    <div class="stamp"><span>ONAYLANDI</span></div>
+  </div>
+  <button class="btn" id="scanBtn">Kartı okut</button>
+  <small class="type">Bu dosya yalnızca yetkili personel içindir. Sesi açık tutmanız önerilir.</small>
+</section>
+
+<!-- DOSYA -->
+<section class="screen" id="dossier">
+  <div class="book">
+    <div class="cover" id="cover">
+      <div class="eye"></div>
+      <div class="tags type"><span>Tehdit: Omega</span><span>Sınıf: Thaumiel</span><span>Gerçeklik tehdidi</span></div>
+      <div class="glitch" data-t="SCP-XXXX">SCP-XXXX</div>
+      <div style="font-size:24px;letter-spacing:.2em;color:var(--glow)">SON HÜKÜM</div>
+      <div class="type" style="color:var(--dim);font-size:14px">The Last Arbiter · Çoklu Evren Denetçisi</div>
+      <button class="btn type" id="openBtn" style="margin-top:14px">Dosyayı aç</button>
+    </div>
+
+    <div class="pages" id="pages">
+
+      <article class="page">
+        <h1>Genel bilgiler</h1><div class="sub type">SCP-XXXX · The Last Arbiter (Son Hâkim)</div>
+        <div class="split"><div>
+          <table>
+            <tr><td>Varlık türü</td><td>Üst boyutsal insansı varlık</td></tr>
+            <tr><td>Görünüm</td><td>Erkek, yaklaşık 2,10 m</td></tr>
+            <tr><td>Tehdit seviyesi</td><td>Omega</td></tr>
+            <tr><td>Nesne sınıfı</td><td>Thaumiel</td></tr>
+          </table>
+          <p>SCP-XXXX, çoklu evrenler arasında varlığını sürdüren ve gerçekliklerin yapısal bütünlüğünü denetleyen son derece güçlü bir anomalidir. Varoluşsal açıdan kusurlu saydığı evrenleri ortadan kaldırmakla görevli olduğu düşünülmektedir.</p>
+          <p>Amacı evrenleri yönetmek, canlıları kontrol etmek ya da hâkimiyetini genişletmek değildir. Görevi, çoklu evrenin düzenini bozan gerçeklikleri bulmak ve sona erdirmektir.</p>
+          <div class="quote">“Tanrılar yarattıklarını korur. Ben ise yaratılışın taşıyamayacağı şeyleri ortadan kaldırırım.”</div>
+        </div>
+        <figure class="fig"><img src="img/3.png" alt="SCP-XXXX portresi"><figcaption>Kayıt 1 — Portre</figcaption></figure></div>
+      </article>
+
+      <article class="page">
+        <h1>Fiziksel tanım</h1><div class="sub type">Gözlem raporu</div>
+        <div class="split"><div>
+          <p>Uzun beyaz saçlı, soluk tenli ve mor renkte parlayan gözlere sahip insansı bir varlıktır. Başında siyah, taç benzeri, boynuzları andıran organik bir yapı bulunur.</p>
+          <p>Vücudunu kaplayan zırh, bilinen hiçbir metal veya materyalle tam olarak eşleştirilememiştir.</p>
+          <h3>Kanat benzeri yapılar</h3>
+          <p>Sırtındaki devasa siyah yapılar uçmasını sağlayan uzuvlar değildir; boyutlar arası varlığının fiziksel uzantılarıdır. Üzerlerinde yıldız kümelerini andıran mor ve mavi desenler görülür.</p>
+          <h3>Mor çekirdek</h3>
+          <p>Göğüs bölgesindeki mor çekirdek anomalinin enerji merkezidir. Çekirdeğin hasar alması fiziksel formunu ve gerçeklik üzerindeki etkisini zayıflatır.</p>
+        </div>
+        <figure class="fig"><img src="img/2.png" alt="SCP-XXXX tam boy"><figcaption>Kayıt 2 — Tam boy</figcaption></figure></div>
+      </article>
+
+      <article class="page">
+        <h1>Anomalik yetenekler</h1><div class="sub type">Bilinen gerçeklik yasalarının büyük kısmını aşar</div>
+        <h3>Omniversal algı</h3>
+        <p>Farklı evrenlerin varoluşsal yapısını, zaman akışını, nedensellik ilişkilerini ve gerçeklik yasalarını inceleyebilir. Her şeyi bilen biri değildir; bilgisi, erişebildiği boyutlarla sınırlıdır.</p>
+        <h3>Gerçeklik otoritesi</h3>
+        <p>En güçlü yeteneğidir. Bulunduğu evrenin kurallarını belirli ölçüde değiştirebilir.</p>
+        <ul><li>Çevresindeki fizik yasalarını değiştirir</li><li>Zamanı yavaşlatır veya hızlandırır</li><li>Boyutlar arası geçitler açar</li><li>Belirli anomalik etkileri geçersiz kılar</li><li>Nesnelerin gerçeklikteki konumunu değiştirir</li></ul>
+        <p>Güçlü anomaliler ve büyüsel sistemler bu otoriteyi etkisizleştirebilir.</p>
+        <h3>Evrenin silinmesi</h3>
+        <p>Bir evrenin geri döndürülemez biçimde bozulduğuna karar verdiğinde, onun varoluşsal bağlantılarını hedef alıp çoklu evrenden siler. Bu bir patlama değildir ve anlık gerçekleşmez; süreyi evrenin büyüklüğü ve direnci belirler.</p>
+        <h3>Kozmik yeniden yapılandırma</h3>
+        <p>Uzay-zaman bozulmalarını, nedensellik kopukluklarını ve boyutsal çatlakları onarabilir. Tamamen yok olmuş bir evreni yeniden yarattığı doğrulanmamıştır.</p>
+        <h3>Boyutlar ötesi varlık</h3>
+        <p>Görünen bedeni, asıl varlığının bir tezahürüdür. Bedenin yok edilmesi onu tamamen ortadan kaldırmaz, ancak geri dönüşünü önemli ölçüde geciktirir.</p>
+      </article>
+
+      <article class="page">
+        <h1>Fiziksel ve büyüsel sınırlar</h1><div class="sub type">Mutlak anlamda yenilmez değildir</div>
+        <h3>Fiziksel dayanıklılık</h3>
+        <ul><li>Sıradan saldırılara karşı çok yüksek dayanıklılık</li><li>Üst düzey anomalik varlıkların saldırıları bedenine zarar verebilir</li><li>Yeterince güçlü doğaüstü kuvvetler zırhını parçalayabilir</li><li>Hasar aldığında gerçeklik kontrolü geçici olarak zayıflar</li></ul>
+        <h3>Büyüsel dayanıklılık</h3>
+        <ul><li>Geleneksel büyülerin çoğuna karşı yüksek direnç</li><li>Kadim büyüler ve üst düzey ritüeller fiziksel formunu etkiler</li><li>Boyutsal mühürler hareketini kısıtlayabilir</li><li>Gerçeklik otoritesini hedef alan büyüler yeteneklerini baskılar</li></ul>
+        <div class="warn type">TEMEL ZAYIFLIK: Bedeni ile kozmik otoritesi arasındaki bağlantı. Beden ağır hasar alırsa evrenleri silme ve yeniden yapılandırma kapasitesi düşer; bu yüzden güçlü varlıklarla karşılaşmalarında fiziksel formunu korumak zorundadır.</div>
+      </article>
+
+      <article class="page">
+        <h1>Kişilik ve Vakıf ile ilişki</h1><div class="sub type">Davranış analizi</div>
+        <p>Son derece sakin, mesafeli ve otoriterdir. Sesini yükseltmez, tehdit etmez, karşısındakinin gücünden etkilenmez. Kendine karşı çıkanları küçümsemek yerine inceler.</p>
+        <p>İnsanların ahlaki değerlerini ve duygularını anlar, fakat kararlarında belirleyici saymaz. Bir evrende milyarlarca canlının yaşaması, o evrenin kalması için tek başına yeterli değildir. Yine de keyfî biçimde evren yok etmez; bir gerçekliğin gerçekten kusurlu olup olmadığını uzun süre gözlemleyerek belirler. Görevini bir seçim değil, varoluşunun amacı olarak görür.</p>
+        <h3>Vakıf ile ilişkisi</h3>
+        <p>Vakıf, onu farklı evrenlerdeki açıklanamayan gerçeklik kayıplarını araştırırken keşfetti. İlk temasta personele saldırmadı, kendini açıklamak için gönüllü olarak iletişim kurdu. Geleneksel yöntemlerle muhafaza edilemeyeceği için <span class="red" tabindex="0">Thaumiel</span> sınıfı verildi.</p>
+        <p>Yalnızca görev alanına giren gerçeklikleri inceler ve Vakıf'ın bazı kozmik anomali araştırmalarına yardım eder. Vakıf'ın emirlerine tabi değildir.</p>
+        <div class="warn type">Gizli satırları görmek için üzerlerine dokunun: <span class="red" tabindex="0">███████ ████ ██████</span></div>
+      </article>
+
+      <article class="page log">
+        <h1>Görüşme kaydı XXXX-A</h1><div class="sub type">İlk resmî görüşme · Ses kaydı dökümü</div>
+        <p><b>Dr. █████:</b> Kendinizi nasıl tanımlıyorsunuz?</p>
+        <p><b>SCP-XXXX:</b> Bir isim mi arıyorsunuz, yoksa varlığımın nedenini mi?</p>
+        <p><b>Dr. █████:</b> İkisini de öğrenmek istiyoruz.</p>
+        <p><b>SCP-XXXX:</b> İsimler canlıların birbirlerini ayırt edebilmesi için oluşturduğu işaretlerdir. Bana Son Hüküm diyebilirsiniz.</p>
+        <p><b>Dr. █████:</b> Peki, evrenleri neden yok ediyorsunuz?</p>
+        <p><b>SCP-XXXX:</b> Çünkü bazı gerçeklikler var olmaması gereken şeyleri barındırır.</p>
+        <p><b>Dr. █████:</b> Buna kim karar veriyor?</p>
+        <p><b>SCP-XXXX:</b> Ben.</p>
+        <p><b>Dr. █████:</b> Kendinizi bütün evrenlerden üstün mü görüyorsunuz?</p>
+        <p><b>SCP-XXXX:</b> Hayır. Ben de bir varoluşun parçasıyım. Fakat benim görevim, o parçaların ne zaman bütünlüğü bozduğunu belirlemektir.</p>
+        <p><b>Dr. █████:</b> Peki ya bir gün siz kusurlu bir varlığa dönüşürseniz?</p>
+        <p class="silence type">[Yaklaşık 14 saniye boyunca sessizlik kaydedilmiştir.]</p>
+        <p><b>SCP-XXXX:</b> O zaman beni ortadan kaldırabilecek birinin var olmasını umarım.</p>
+        <h3>Vakıf özel değerlendirmesi</h3>
+        <p>En tehlikeli özelliği bir evreni yok edebilecek güce sahip olması değil; hangi evrenin yaşamayı hak ettiğine karar verme yetkisine sahip olduğuna inanmasıdır.</p>
+        <div class="warn type">Ek not: SCP-XXXX'in bir sonraki hedefinin hangi gerçeklik olduğu henüz bilinmemektedir.</div>
+      </article>
+    </div>
+  </div>
+  <div class="nav type">
+    <button class="btn" id="prev">‹ Önceki</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="next">Sonraki ›</button>
+  </div>
+</section>
+
+<script>
+/* ---------- Yıldız alanı ---------- */
+const cv=document.getElementById('stars'),cx=cv.getContext('2d');let S=[];
+function rs(){cv.width=innerWidth;cv.height=innerHeight;S=Array.from({length:Math.min(220,innerWidth/5)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.5+.2,v:Math.random()*.25+.03,p:Math.random()*6}))}
+addEventListener('resize',rs);rs();
+(function loop(t){cx.clearRect(0,0,cv.width,cv.height);
+ const g=cx.createRadialGradient(cv.width/2,cv.height/2,0,cv.width/2,cv.height/2,cv.width*.7);g.addColorStop(0,'#1a0f33');g.addColorStop(1,'#07050d');cx.fillStyle=g;cx.fillRect(0,0,cv.width,cv.height);
+ S.forEach(s=>{s.y-=s.v;if(s.y<0){s.y=cv.height;s.x=Math.random()*cv.width}
+  cx.globalAlpha=.4+.6*Math.abs(Math.sin(t/1200+s.p));cx.fillStyle=s.r>1.2?'#b58cff':'#e6e1f2';cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()});
+ cx.globalAlpha=1;requestAnimationFrame(loop)})(0);
+
+/* ---------- Ses (Web Audio ile üretilen ambiyans, dosya gerekmez) ---------- */
+let AC,master,on=true,started=false;
+function startAudio(){
+ if(started)return;started=true;
+ AC=new (window.AudioContext||window.webkitAudioContext)();
+ master=AC.createGain();master.gain.value=0;master.connect(AC.destination);
+ master.gain.linearRampToValueAtTime(.5,AC.currentTime+4);
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;lp.connect(master);
+ const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07;lg.gain.value=220;lfo.connect(lg);lg.connect(lp.frequency);lfo.start();
+ [[55,'sawtooth',.16],[55.4,'sawtooth',.14],[82.4,'sine',.2],[110.3,'triangle',.07]].forEach(([f,t,v])=>{
+  const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(lp);o.start()});
+ const dl=AC.createDelay(2);dl.delayTime.value=.65;const fb=AC.createGain();fb.gain.value=.55;dl.connect(fb);fb.connect(dl);dl.connect(master);
+ const notes=[220,261.6,329.6,392,293.7,196];
+ (function ping(){ if(on){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=notes[Math.random()*notes.length|0]*(Math.random()<.3?2:1);
+  g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.09,AC.currentTime+.05);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+4);
+  o.connect(g);g.connect(master);g.connect(dl);o.start();o.stop(AC.currentTime+4.2)}
+  setTimeout(ping,3500+Math.random()*5000)})();
+}
+function sfx(type){
+ if(!AC||!on)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
+ if(type==='beep'){o.type='square';o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(1320,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.4)}
+ if(type==='ok'){o.type='sine';o.frequency.setValueAtTime(440,t);o.frequency.exponentialRampToValueAtTime(880,t+.4);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.start(t);o.stop(t+1)}
+ if(type==='flip'){const b=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;s.buffer=b;s.connect(f);f.connect(g);g.gain.value=.15;s.start(t)}
+ if(type==='boom'){o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(30,t+1.5);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+1.6);o.start(t);o.stop(t+1.7)}
+}
+const snd=document.getElementById('snd');
+snd.onclick=()=>{on=!on;if(master)master.gain.linearRampToValueAtTime(on?.5:0,AC.currentTime+.5);snd.textContent=on?'🔊 Ses: açık':'🔇 Ses: kapalı'};
+
+/* ---------- Giriş akışı ---------- */
+const card=document.getElementById('card'),gate=document.getElementById('gate'),dos=document.getElementById('dossier');
+document.getElementById('scanBtn').onclick=e=>{
+ e.target.disabled=true;startAudio();snd.hidden=false;
+ card.classList.add('scanning');sfx('beep');setTimeout(()=>sfx('beep'),900);
+ setTimeout(()=>{card.classList.remove('scanning');card.classList.add('ok');sfx('ok');e.target.textContent='Erişim onaylandı'},3300);
+ setTimeout(()=>{gate.classList.add('hide');dos.classList.add('on')},4900);
+};
+document.getElementById('openBtn').onclick=()=>{sfx('boom');document.getElementById('cover').classList.add('open');setTimeout(()=>go(0,true),700)};
+
+/* ---------- Sayfa çevirme ---------- */
+const pg=[...document.querySelectorAll('.page')],dots=document.getElementById('dots');let cur=-1;
+pg.forEach((_,i)=>{const d=document.createElement('i');d.onclick=()=>go(i);dots.appendChild(d)});
+function go(n,first){
+ if(n<0||n>=pg.length||n===cur)return;if(!first)sfx('flip');
+ pg.forEach((p,i)=>{p.classList.toggle('past',i<n);p.classList.toggle('next',i>n)});
+ [...dots.children].forEach((d,i)=>d.classList.toggle('cur',i===n));
+ cur=n;pg[n].scrollTop=0;if(pg[n].classList.contains('log'))typeLog(pg[n]);
+}
+pg.forEach((p,i)=>{p.classList.add('next')});
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let tx=0;addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>70)go(cur+(d<0?1:-1))});
+
+/* ---------- Görüşme kaydı: satır satır belirme ---------- */
+let tm=[];
+function typeLog(p){tm.forEach(clearTimeout);tm=[];const ps=[...p.querySelectorAll('p')];ps.forEach(x=>x.classList.remove('in'));
+ let t=300;ps.forEach(x=>{tm.push(setTimeout(()=>x.classList.add('in'),t));t+=x.classList.contains('silence')?2600:1100})}
+
+/* ---------- Sansürlü metin ---------- */
+document.querySelectorAll('.red').forEach(r=>{const f=()=>r.classList.toggle('show');r.onclick=f;r.onkeydown=e=>{if(e.key==='Enter')f()}});
+</script>
+</body>
+</html>
